@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4a574;
+    --gold-light: #e8c9a0;
+    --cream: #faf6f0;
+    --dark: #2a1f14;
+    --warm-brown: #5c3d2e;
+    --blush: #e8d5c4;
+    --text-soft: #6b5344;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lora', serif;
+    background: #1a120a;
+    color: var(--dark);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ─── Landing Screen ─── */
+  #landing {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #faf6f0 0%, #f0e6d8 40%, #e8d5c4 100%);
+    z-index: 100;
+    transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), filter 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #landing.hidden {
+    opacity: 0;
+    transform: scale(1.03);
+    filter: blur(2px);
+    pointer-events: none;
+  }
+
+  .landing-ornament {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 20px auto;
+    position: relative;
+  }
+  .landing-ornament::before {
+    content: '✦';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--gold);
+    font-size: 12px;
+    background: var(--cream);
+    padding: 0 12px;
+  }
+
+  .landing-subtitle {
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    animation: fadeUp 1s ease 0.3s both;
+  }
+
+  .landing-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 8vw, 72px);
+    font-weight: 600;
+    color: var(--dark);
+    margin: 8px 0;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+
+  .landing-message {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--text-soft);
+    margin-top: 4px;
+    animation: fadeUp 1s ease 0.9s both;
+  }
+
+  .start-btn {
+    margin-top: 40px;
+    padding: 16px 48px;
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    animation: fadeUp 1s ease 1.2s both;
+  }
+  .start-btn:hover {
+    background: var(--gold);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(212, 165, 116, 0.3);
+  }
+
+  /* ─── Reason Cards ─── */
+  #card-container {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #1a120a;
+  }
+
+  .reason-card {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: scale(1.02);
+    filter: blur(1px);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 1s cubic-bezier(0.4, 0, 0.2, 1),
+                filter 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .reason-card.exiting {
+    opacity: 0;
+    transform: scale(0.98);
+    filter: blur(2px);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .reason-card.active {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+    pointer-events: auto;
+    z-index: 3;
+  }
+
+  .card-bg {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 100%;
+    background-size: contain;
+    background-position: bottom left;
+    background-repeat: no-repeat;
+    filter: brightness(0.35);
+  }
+
+  .card-overlay {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(
+        to right,
+        rgba(26, 18, 10, 0) 40%,
+        rgba(26, 18, 10, 0.6) 70%,
+        rgba(26, 18, 10, 1) 95%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(26, 18, 10, 0.2) 0%,
+        rgba(26, 18, 10, 0.5) 60%,
+        rgba(26, 18, 10, 0.8) 100%
+      );
+  }
+
+  .card-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    max-width: 600px;
+    padding: 40px;
+  }
+  .reason-card.active .reason-number {
+    animation: contentFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  }
+  .reason-card.active .reason-label {
+    animation: contentFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+  }
+  .reason-card.active .reason-text {
+    animation: contentFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+  }
+  .reason-card.active .reason-sub {
+    animation: contentFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+  }
+
+  .reason-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(64px, 12vw, 120px);
+    font-weight: 600;
+    color: rgba(212, 165, 116, 0.25);
+    line-height: 1;
+    margin-bottom: -10px;
+  }
+
+  .reason-label {
+    font-family: 'Lora', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+  }
+
+  .reason-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 400;
+    color: white;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .reason-sub {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(232, 201, 160, 0.7);
+    margin-top: 12px;
+  }
+
+  .next-btn {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    z-index: 50;
+    padding: 14px 40px;
+    background: rgba(212, 165, 116, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(212, 165, 116, 0.4);
+    color: var(--gold-light);
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .next-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .next-btn:hover {
+    background: rgba(212, 165, 116, 0.3);
+    transform: translateX(-50%) translateY(-3px);
+    box-shadow: 0 6px 20px rgba(212, 165, 116, 0.2);
+  }
+
+  .progress {
+    position: fixed;
+    top: 30px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .progress.visible { opacity: 1; }
+  .progress-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(212, 165, 116, 0.25);
+    transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .progress-dot.filled {
+    background: var(--gold-light);
+    box-shadow: 0 0 8px rgba(212, 165, 116, 0.4);
+    transform: scale(1.3);
+  }
+
+  /* ─── Finale ─── */
+  #finale {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #2a1f14 0%, #1a120a 100%);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #finale.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .finale-happy {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    animation: fadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  }
+
+  .finale-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 10vw, 90px);
+    font-weight: 600;
+    color: var(--cream);
+    margin: 8px 0 16px;
+    animation: fadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+  }
+
+  .finale-note {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--gold-light);
+    max-width: 480px;
+    text-align: center;
+    line-height: 1.8;
+    animation: fadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 1.1s both;
+  }
+
+  .finale-heart {
+    margin-top: 32px;
+    font-size: 28px;
+    animation: pulse 2s ease infinite, fadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 1.4s both;
+  }
+
+  /* ─── Falling Hearts ─── */
+  .confetti-piece {
+    position: fixed;
+    top: -30px;
+    z-index: 250;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, top;
+  }
+  .confetti-piece.fall {
+    animation:
+      heartDrop var(--duration) linear forwards,
+      heartSway var(--sway-speed) ease-in-out infinite;
+  }
+
+  @keyframes heartDrop {
+    0% { opacity: 0; top: -30px; }
+    5% { opacity: 0.9; }
+    90% { opacity: 0.8; }
+    100% { opacity: 0.6; top: 110vh; }
+  }
+  @keyframes heartSway {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(var(--sway)) rotate(15deg); }
+  }
+
+  /* ─── Animations ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes contentFadeUp {
+    from { opacity: 0; transform: translateY(28px); filter: blur(1px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 600px) {
+    .card-content { padding: 20px 16px; }
+    .next-btn { bottom: 24px; padding: 16px 36px; font-size: 12px; min-height: 48px; }
+    .start-btn { padding: 18px 44px; min-height: 48px; }
+    .reason-number { font-size: clamp(48px, 14vw, 80px); }
+    .reason-text { font-size: clamp(20px, 5vw, 28px); }
+    .reason-sub { font-size: 13px; }
+    .finale-name { font-size: clamp(36px, 12vw, 60px); }
+    .finale-note { font-size: 15px; padding: 0 16px; }
+    .progress { top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Landing -->
+<div id="landing">
+  <div class="landing-subtitle">Một chút quà cho</div>
+  <div class="landing-ornament"></div>
+  <div class="landing-name">Braun</div>
+  <div class="landing-message">trong ngày sinh nhât</div>
+  <button class="start-btn" onclick="startReveal()">Begin ✦</button>
+</div>
+
+<!-- Progress dots -->
+<div class="progress" id="progress"></div>
+
+<!-- Card Container -->
+<div id="card-container"></div>
+
+<!-- Next Button -->
+<button class="next-btn" id="nextBtn" onclick="nextCard()">Next ✦</button>
+
+<!-- Finale -->
+<div id="finale">
+  <div class="finale-happy">Happy Birthday</div>
+  <div class="finale-name">Braun</div>
+  <div class="finale-note">
+    <!-- ✏️ EDIT: Write your personal birthday message here -->
+    Mong em hôm nay có mọt ngày cho vui.
+    Và được nhiều quà tăng.
+    Gần 30 tuổi rồi nha :))
+  </div>
+  <div class="finale-heart">♥</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  ✏️ CUSTOMIZE EVERYTHING BELOW
+// ═══════════════════════════════════════════════
+
+// Change "Sarah" to your friend's name in the HTML above (3 places: landing-name, finale-name, and the title)
+
+const reasons = [
+  {
+    number: 5,
+    text: "Không biệt anh hay bay em phát âm có đúng lắm không",
+    sub: "Nhưng	chắc vẫn hơn không bày",
+    // ✏️ Replace with your own image URLs (or local paths if hosting alongside)
+    bg: "https://i.imgur.com/hD2UzcD.png"
+  },
+  {
+    number: 4,
+    text: "Mà anh thấy em học tiếng Đức giỏi thật đó",
+    sub: "Thường nghe em nói anh thấy ngạc nhiên",
+    bg: "https://i.imgur.com/hD2UzcD.png"
+  },
+  {
+    number: 3,
+    text: "Tất nhiên vẫn đang sai nhiều",
+    sub: "Nhưng vẫn là giỏi hơn 99% người khắc rồi đó",
+    bg: "https://i.imgur.com/hD2UzcD.png"
+  },
+  {
+    number: 2,
+    text: "Cố gắng học giỏi tiếp như vậy nha",
+    sub: "Bữa sau sang Đưc nói chuyện được nhiều càng vui",
+    bg: "https://i.imgur.com/hD2UzcD.png"
+  },
+  {
+    number: 1,
+    text: "Và cuối cùng anh nói là",
+    sub: "...",
+    bg: "https://i.imgur.com/hD2UzcD.png"
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  ENGINE (no need to edit below)
+// ═══════════════════════════════════════════════
+
+let currentCard = -1;
+
+// Build progress dots
+const progressEl = document.getElementById('progress');
+for (let i = 0; i < reasons.length; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'progress-dot';
+  progressEl.appendChild(dot);
+}
+
+// Build cards
+const container = document.getElementById('card-container');
+reasons.forEach((r, i) => {
+  const card = document.createElement('div');
+  card.className = 'reason-card';
+  card.innerHTML = `
+    <div class="card-bg" style="background-image: url('${r.bg}')"></div>
+    <div class="card-overlay"></div>
+    <div class="card-content">
+      <div class="reason-number">${r.number}</div>
+      <div class="reason-text">${r.text}</div>
+      <div class="reason-sub">${r.sub}</div>
+    </div>
+  `;
+  container.appendChild(card);
+});
+
+// Preload images
+reasons.forEach(r => { const img = new Image(); img.src = r.bg; });
+
+function startReveal() {
+  document.getElementById('landing').classList.add('hidden');
+  setTimeout(() => {
+    currentCard = 0;
+    showCard(0);
+    document.getElementById('nextBtn').classList.add('visible');
+    progressEl.classList.add('visible');
+  }, 700);
+}
+
+function showCard(index) {
+  const cards = document.querySelectorAll('.reason-card');
+
+  // Mark old card as exiting — it fades out over 1s via CSS
+  cards.forEach(c => {
+    if (c.classList.contains('active')) {
+      c.classList.remove('active');
+      c.classList.add('exiting');
+    }
+  });
+
+  // Immediately show the new card — it fades in while old fades out (true crossfade)
+  if (cards[index]) {
+    cards[index].classList.add('active');
+  }
+
+  // Clean up exiting class after transition completes
+  setTimeout(() => {
+    cards.forEach(c => c.classList.remove('exiting'));
+  }, 1100);
+
+  // Update progress
+  const dots = document.querySelectorAll('.progress-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('filled', i <= index);
+  });
+
+  // Update button text for last card
+  const btn = document.getElementById('nextBtn');
+  if (index === reasons.length - 1) {
+    btn.textContent = 'See your message ✦';
+  } else {
+    btn.textContent = 'Next ✦';
+  }
+}
+
+function nextCard() {
+  currentCard++;
+  if (currentCard < reasons.length) {
+    showCard(currentCard);
+  } else {
+    // Smoothly hide button and progress
+    document.getElementById('nextBtn').classList.remove('visible');
+    progressEl.classList.remove('visible');
+
+    // Fade out the last card gently
+    const cards = document.querySelectorAll('.reason-card');
+    cards.forEach(c => {
+      if (c.classList.contains('active')) {
+        c.classList.remove('active');
+        c.classList.add('exiting');
+      }
+    });
+
+    // Then reveal finale
+    setTimeout(() => {
+      cards.forEach(c => c.classList.remove('exiting'));
+      document.getElementById('finale').classList.add('active');
+      setTimeout(() => launchConfetti(), 600);
+    }, 800);
+  }
+}
+
+function launchConfetti() {
+  const colors = [
+    '#e8485c', '#f472b6', '#d4a574', '#e8c9a0',
+    '#fb7185', '#c084fc', '#f9a8d4', '#fda4af',
+    '#e879a0', '#d946ef', '#f43f5e', '#ec4899'
+  ];
+  const hearts = ['♥', '❤', '♡'];
+  const duration = 10000;
+  const interval = 40; // spawn every 40ms
+  let elapsed = 0;
+
+  function spawnHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'confetti-piece';
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (Math.random() * 16 + 14) + 'px';
+    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+    heart.style.setProperty('--duration', (Math.random() * 3 + 2.5) + 's');
+    heart.style.setProperty('--sway', (Math.random() * 40 - 20) + 'px');
+    heart.style.setProperty('--sway-speed', (Math.random() * 1.5 + 1) + 's');
+    document.body.appendChild(heart);
+    requestAnimationFrame(() => heart.classList.add('fall'));
+    setTimeout(() => heart.remove(), 8000);
+  }
+
+  const timer = setInterval(() => {
+    elapsed += interval;
+    if (elapsed >= duration) { clearInterval(timer); return; }
+    // Spawn 2-3 hearts per tick
+    const count = Math.random() < 0.4 ? 3 : 2;
+    for (let i = 0; i < count; i++) spawnHeart();
+  }, interval);
+}
+</script>
+</body>
+</html>
